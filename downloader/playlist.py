@@ -10,7 +10,7 @@ import json
 from datetime import datetime
 import time
 
-from .utils import sanitize_filename, ensure_directory, format_size
+from .utils import sanitize_filename, ensure_directory, format_size, validate_url
 from .service import YouTubeDownloader
 
 

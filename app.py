@@ -341,7 +341,7 @@ def display_progress(progress_info: dict):
         st.metric("Status", progress_info.get('status', 'unknown').title())
 
 
-def download_video(url: str, options: dict):
+def download_video(url: str, options: dict, is_streamlit_cloud: bool = False):
     """Download a single video"""
     st.session_state.download_active = True
     
@@ -413,7 +413,7 @@ def download_video(url: str, options: dict):
         st.session_state.current_progress = {}
 
 
-def download_playlist(url: str, options: dict):
+def download_playlist(url: str, options: dict, is_streamlit_cloud: bool = False):
     """Download a playlist"""
     st.session_state.download_active = True
     
@@ -668,7 +668,7 @@ def main():
                     
                     # Download button
                     if st.button("⬇️ Download Video", type="primary", use_container_width=True):
-                        download_video(url, options)
+                        download_video(url, options, is_streamlit_cloud)
             
             elif url_type == 'playlist':
                 if get_playlist_info(url):
@@ -688,7 +688,7 @@ def main():
                     
                     # Download button
                     if st.button("⬇️ Download Playlist", type="primary", use_container_width=True):
-                        download_playlist(url, options)
+                        download_playlist(url, options, is_streamlit_cloud)
         
         # Display current progress if active
         if st.session_state.download_active and st.session_state.current_progress:

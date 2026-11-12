@@ -197,16 +197,11 @@ class YouTubeDownloader:
         # Configure yt-dlp options with flexible format selection
         ydl_opts = {
             # More flexible format selection that falls back gracefully
-            'format': f'{format_string}/bestvideo[height<=1080]+bestaudio/best[height<=1080]',
             'outtmpl': str(output_path / '%(title)s.%(ext)s'),
             'quiet': False,
             'no_warnings': False,
             'progress_hooks': [progress_hook] if progress_hook else [],
-            'postprocessors': [{
-                'key': 'FFmpegVideoConvertor',
-                'preferedformat': output_format,
-            }],
-            'merge_output_format': output_format,
+            'postprocessors': [],  # No FFmpeg postprocessing for cloud
             'verbose': True,
             # Limits for safety and compatibility
             'max_filesize': None,
@@ -375,6 +370,8 @@ class YouTubeDownloader:
     def check_ffmpeg_available(self) -> bool:
         """Check if FFmpeg is installed and available"""
         try:
+            # Try multiple ways to check FFmpeg
+            import subprocess
             result = subprocess.run(
                 ['ffmpeg', '-version'],
                 capture_output=True,
@@ -382,7 +379,9 @@ class YouTubeDownloader:
                 timeout=5
             )
             return result.returncode == 0
-        except (subprocess.SubprocessError, FileNotFoundError):
+        except (subprocess.SubprocessError, FileNotFoundError, ImportError):
+            # If FFmpeg is not available, we'll work without it
+            # yt-dlp can still download many formats without FFmpeg
             return False
     
     def validate_video_url(self, url: str) -> Tuple[bool, str]:

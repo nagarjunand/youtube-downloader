@@ -1,8 +1,2 @@
 streamlit==1.36.0
 yt-dlp==2026.10.26
-pydub==0.25.1
-moviepy==1.0.3
-python-dotenv==1.0.0
-pytest==8.2.2
-pytest-mock==3.14.0
-imageio[ffmpeg]==2.38.1

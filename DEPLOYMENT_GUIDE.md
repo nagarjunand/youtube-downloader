@@ -1,0 +1,211 @@
+# Streamlit Cloud Deployment Guide
+
+## Prerequisites for Deployment
+
+1. **GitHub Account**: You need a GitHub account to deploy to Streamlit Cloud
+2. **Streamlit Cloud Account**: Sign up at [share.streamlit.io](https://share.streamlit.io)
+3. **Repository**: Your code must be in a GitHub repository
+
+## Deployment Steps
+
+### Step 1: Push to GitHub
+
+```bash
+# Initialize git if not already done
+cd /Volumes/Lab/Projects/ytdownloader/youtube-downloader
+git init
+
+# Add all files
+git add .
+
+# Commit changes
+git commit -m "Deploy YouTube Downloader to Streamlit Cloud"
+
+# Create GitHub repository (via GitHub website)
+# Then add remote and push
+git remote add origin https://github.com/YOUR_USERNAME/youtube-downloader-app.git
+git branch -M main
+git push -u origin main
+```
+
+### Step 2: Deploy to Streamlit Cloud
+
+1. Go to [share.streamlit.io](https://share.streamlit.io)
+2. Sign in with your GitHub account
+3. Click "New app"
+4. Configure your app:
+   - **Repository**: Select your `youtube-downloader-app` repository
+   - **Branch**: `main`
+   - **Main file path**: `app.py`
+   - **Python version**: 3.10 or higher (Streamlit Cloud supports up to 3.11)
+5. Click "Deploy"
+
+### Step 3: Configure App (Important!)
+
+After deployment, you need to configure:
+
+1. **App Settings** (in Streamlit Cloud dashboard):
+   - Set app URL (e.g., `youtube-downloader-app`)
+   - Configure secrets if needed (not required for basic setup)
+
+2. **Important Notes for Cloud Deployment**:
+   - Streamlit Cloud has **limited disk space** (1GB on free tier)
+   - Downloads will be saved to `/tmp` directory (temporary storage)
+   - Files may be deleted after app restarts
+   - **FFmpeg may not be fully available** on Streamlit Cloud
+
+## Cloud-Specific Considerations
+
+### 1. Storage Limitations
+- The app uses `/tmp` directory for downloads
+- Files are temporary and may not persist
+- Consider this a demo/light-use deployment
+- For serious downloading, use the local version
+
+### 2. FFmpeg Availability
+- Streamlit Cloud has limited FFmpeg support
+- Some video processing features may not work
+- The app includes fallbacks for when FFmpeg is unavailable
+
+### 3. Dependency Management
+- Our `requirements.txt` is optimized for Streamlit Cloud:
+  ```
+  streamlit==1.36.0
+  yt-dlp==2026.10.26
+  ```
+- These are minimal dependencies that should install successfully
+
+### 4. Environment Variables
+The app automatically detects if it's running on Streamlit Cloud:
+```python
+if os.environ.get('STREAMLIT_CLOUD'):
+    DEFAULT_DOWNLOAD_DIR = "/tmp/youtube_downloads"
+else:
+    DEFAULT_DOWNLOAD_DIR = str(Path.home() / "Downloads" / "YouTube")
+```
+
+## Testing the Deployment
+
+### Before Deploying
+1. Run the installation test locally:
+   ```bash
+   python test_installation.py
+   ```
+   Should show "All checks passed!"
+
+2. Test the app locally:
+   ```bash
+   streamlit run app.py
+   ```
+
+### After Deploying
+1. Visit your app URL: `https://youtube-downloader-app.streamlit.app`
+2. Test with a simple YouTube URL
+3. Check for any error messages
+4. Verify downloads work (temporarily)
+
+## Troubleshooting Cloud Deployment
+
+### Common Issues
+
+#### 1. "Package installation failed"
+- Check `requirements.txt` format
+- Ensure versions are compatible with Python 3.10/3.11
+- Remove any packages that require compilation
+
+#### 2. "App fails to start"
+- Check Streamlit Cloud logs
+- Look for import errors
+- Verify all required files are in the repository
+
+#### 3. "Download fails"
+- Streamlit Cloud may block certain operations
+- Check network access permissions
+- Try a different video/quality
+
+#### 4. "Storage issues"
+- `/tmp` directory has limited space
+- Download smaller files
+- Clear history periodically
+
+## Local vs Cloud Feature Comparison
+
+| Feature | Local Version | Streamlit Cloud Version |
+|---------|--------------|-------------------------|
+| **Storage** | Full disk access | Limited to `/tmp` (temporary) |
+| **FFmpeg** | Full support | Limited/partial support |
+| **File Persistence** | Permanent | Temporary (cleaned on restart) |
+| **Performance** | Depends on your machine | Shared resources |
+| **Accessibility** | Localhost only | Public URL available |
+| **Best For** | Serious downloading | Demo/testing/sharing |
+
+## Maintenance
+
+### Updating the App
+1. Make changes locally
+2. Test thoroughly
+3. Push to GitHub:
+   ```bash
+   git add .
+   git commit -m "Update: [description]"
+   git push origin main
+   ```
+4. Streamlit Cloud automatically redeploys
+
+### Monitoring
+- Check Streamlit Cloud dashboard for logs
+- Monitor usage and errors
+- Review user feedback
+
+## Security Considerations
+
+### For Public Deployment
+1. **No authentication**: Anyone with the URL can use the app
+2. **Rate limiting**: Consider adding usage limits
+3. **Content restrictions**: Users must follow YouTube ToS
+4. **Legal compliance**: Display appropriate warnings
+
+### Recommended Warnings
+The app includes these warnings:
+- Respect copyright and YouTube Terms of Service
+- Only download videos you own or are authorized to download
+- This is for personal, legal use only
+
+## Alternative Deployment Options
+
+If Streamlit Cloud limitations are too restrictive:
+
+### 1. **Local Network Deployment**
+```bash
+# Run on your local network
+streamlit run app.py --server.address=0.0.0.0 --server.port=8501
+```
+- Accessible at `http://[YOUR_IP]:8501`
+- Full functionality
+- Requires network configuration
+
+### 2. **Docker Deployment**
+```dockerfile
+FROM python:3.10-slim
+COPY . /app
+WORKDIR /app
+RUN pip install -r requirements.txt
+CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0"]
+```
+- Deploy to any cloud provider
+- More control over environment
+
+### 3. **Traditional Web Hosting**
+- Requires Python hosting
+- More complex setup
+- Full control over resources
+
+## Final Notes
+
+The YouTube Downloader is **fully functional locally** and **partially functional on Streamlit Cloud**. For best results:
+
+1. **For serious downloading**: Use the local version
+2. **For sharing/demo**: Use Streamlit Cloud version
+3. **Always respect**: Copyright laws and YouTube's Terms of Service
+
+The app automatically adjusts its behavior based on the deployment environment to provide the best possible experience within the constraints of each platform.

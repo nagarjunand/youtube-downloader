@@ -247,74 +247,120 @@ class YouTubeDownloader:
         
         # Define progressive fallback format selectors based on quality and FFmpeg availability
         if ffmpeg_available:
-            # FFmpeg available - can merge separate streams for higher quality
+            # FFmpeg available - use format selectors with built-in fallbacks
+            # These will try separate streams first, fall back to combined if needed
             quality_fallbacks = {
                 "best": [
-                    "best[height<=1080]",  # Try best combined up to 1080p
-                    "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Separate streams (requires FFmpeg)
-                    "best[height<=720]",  # Fallback to 720p combined
-                    "best[height<=480]",  # Fallback to 480p combined
-                    "best[height<=360]",  # Fallback to 360p combined
+                    "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Try separate, fallback to combined
+                    "bestvideo[height<=720]+bestaudio/best[height<=720]",    # Lower quality
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",    # Even lower
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",    # Lowest
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ],
                 "1080p": [
-                    "best[height<=1080]",  # Combined up to 1080p
-                    "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Separate streams (requires FFmpeg)
-                    "best[height<=720]",  # Fallback to 720p combined
-                    "best[height<=480]",  # Fallback to 480p combined
-                    "best[height<=360]",  # Fallback to 360p combined
+                    "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Try separate, fallback to combined
+                    "bv[height<=1080]+ba/b[height<=1080]",  # Shorthand version
+                    "best[height<=1080]",  # Direct combined
+                    "best[ext=mp4][height<=1080]",  # MP4 only
+                    "bestvideo[height<=720]+bestaudio/best[height<=720]",  # Lower quality
+                    "best[height<=720]",  # Direct 720p combined
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Even lower
+                    "best[height<=480]",  # Direct 480p combined
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Lowest
+                    "best[height<=360]",  # Direct 360p combined
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ],
                 "720p": [
-                    "best[height<=720]",  # Combined up to 720p
-                    "bestvideo[height<=720]+bestaudio/best[height<=720]",  # Separate streams (requires FFmpeg)
-                    "best[height<=480]",  # Fallback to 480p combined
-                    "best[height<=360]",  # Fallback to 360p combined
+                    "bestvideo[height<=720]+bestaudio/best[height<=720]",  # Try separate, fallback to combined
+                    "bv[height<=720]+ba/b[height<=720]",  # Shorthand
+                    "best[height<=720]",  # Direct combined
+                    "best[ext=mp4][height<=720]",  # MP4 only
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Lower quality
+                    "best[height<=480]",  # Direct 480p combined
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Even lower
+                    "best[height<=360]",  # Direct 360p combined
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ],
                 "480p": [
-                    "best[height<=480]",  # Combined up to 480p
-                    "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Separate streams (requires FFmpeg)
-                    "best[height<=360]",  # Fallback to 360p combined
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Try separate, fallback to combined
+                    "bv[height<=480]+ba/b[height<=480]",  # Shorthand
+                    "best[height<=480]",  # Direct combined
+                    "best[ext=mp4][height<=480]",  # MP4 only
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Lower quality
+                    "best[height<=360]",  # Direct 360p combined
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ],
                 "360p": [
-                    "best[height<=360]",  # Combined up to 360p
-                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Separate streams (requires FFmpeg)
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Try separate, fallback to combined
+                    "bv[height<=360]+ba/b[height<=360]",  # Shorthand
+                    "best[height<=360]",  # Direct combined
+                    "best[ext=mp4][height<=360]",  # MP4 only
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ]
             }
         else:
-            # FFmpeg NOT available - only use combined formats (no merging)
+            # FFmpeg NOT available - use format selectors with built-in fallbacks
+            # Format like "bv[height<=1080]+ba/b[height<=1080]" means:
+            # 1. Try bv[height<=1080]+ba (requires FFmpeg, will fail)
+            # 2. Fall back to /b[height<=1080] (combined, doesn't require FFmpeg)
+            # This works even without FFmpeg because yt-dlp will skip the FFmpeg part
             quality_fallbacks = {
                 "best": [
-                    "best[height<=1080]",  # Try best combined up to 1080p
-                    "best[height<=720]",  # Fallback to 720p combined
-                    "best[height<=480]",  # Fallback to 480p combined
-                    "best[height<=360]",  # Fallback to 360p combined
+                    "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Try separate, fallback to combined
+                    "bestvideo[height<=720]+bestaudio/best[height<=720]",    # Lower quality
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",    # Even lower
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",    # Lowest
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ],
                 "1080p": [
-                    "best[height<=1080]",  # Combined up to 1080p
-                    "best[height<=720]",  # Fallback to 720p combined
-                    "best[height<=480]",  # Fallback to 480p combined
-                    "best[height<=360]",  # Fallback to 360p combined
+                    "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Try separate, fallback to combined
+                    "bv[height<=1080]+ba/b[height<=1080]",  # Shorthand version
+                    "best[height<=1080]",  # Direct combined
+                    "best[ext=mp4][height<=1080]",  # MP4 only
+                    "bestvideo[height<=720]+bestaudio/best[height<=720]",  # Lower quality with fallback
+                    "best[height<=720]",  # Direct 720p combined
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Even lower
+                    "best[height<=480]",  # Direct 480p combined
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Lowest
+                    "best[height<=360]",  # Direct 360p combined
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ],
                 "720p": [
-                    "best[height<=720]",  # Combined up to 720p
-                    "best[height<=480]",  # Fallback to 480p combined
-                    "best[height<=360]",  # Fallback to 360p combined
+                    "bestvideo[height<=720]+bestaudio/best[height<=720]",  # Try separate, fallback to combined
+                    "bv[height<=720]+ba/b[height<=720]",  # Shorthand
+                    "best[height<=720]",  # Direct combined
+                    "best[ext=mp4][height<=720]",  # MP4 only
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Lower quality
+                    "best[height<=480]",  # Direct 480p combined
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Even lower
+                    "best[height<=360]",  # Direct 360p combined
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ],
                 "480p": [
-                    "best[height<=480]",  # Combined up to 480p
-                    "best[height<=360]",  # Fallback to 360p combined
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Try separate, fallback to combined
+                    "bv[height<=480]+ba/b[height<=480]",  # Shorthand
+                    "best[height<=480]",  # Direct combined
+                    "best[ext=mp4][height<=480]",  # MP4 only
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Lower quality
+                    "best[height<=360]",  # Direct 360p combined
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ],
                 "360p": [
-                    "best[height<=360]",  # Combined up to 360p
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Try separate, fallback to combined
+                    "bv[height<=360]+ba/b[height<=360]",  # Shorthand
+                    "best[height<=360]",  # Direct combined
+                    "best[ext=mp4][height<=360]",  # MP4 only
                     "best",  # Absolute fallback
+                    "bestvideo+bestaudio/best"  # Last resort
                 ]
             }
         
@@ -383,7 +429,14 @@ class YouTubeDownloader:
             except yt_dlp.utils.ExtractorError as e:
                 error_msg = str(e)
                 # If it's a format error, try the next fallback
-                if "Requested format is not available" in error_msg or "format is not available" in error_msg.lower():
+                if any(pattern in error_msg.lower() for pattern in [
+                    "requested format is not available",
+                    "format is not available",
+                    "no video format",
+                    "no matching formats",
+                    "unable to extract",
+                    "video unavailable"
+                ]):
                     continue  # Try next format selector
                 else:
                     # Other extractor error
@@ -393,7 +446,15 @@ class YouTubeDownloader:
             except yt_dlp.utils.DownloadError as e:
                 error_msg = str(e)
                 # If it's a format error, try the next fallback
-                if "Requested format is not available" in error_msg or "format is not available" in error_msg.lower():
+                if any(pattern in error_msg.lower() for pattern in [
+                    "requested format is not available",
+                    "format is not available",
+                    "no video format",
+                    "no matching formats",
+                    "unable to extract",
+                    "video unavailable",
+                    "ffmpeg is not installed"
+                ]):
                     continue  # Try next format selector
                 else:
                     # Other download error
@@ -401,9 +462,20 @@ class YouTubeDownloader:
                     break  # Stop trying
                     
             except Exception as e:
-                # Unexpected error
-                result['error'] = f"Unexpected error: {str(e)}"
-                break  # Stop trying
+                error_msg = str(e).lower()
+                # If it's likely a format/compatibility issue, try next fallback
+                if any(pattern in error_msg for pattern in [
+                    "format",
+                    "unavailable",
+                    "not available",
+                    "no video",
+                    "extract"
+                ]):
+                    continue  # Try next format selector
+                else:
+                    # Unexpected error
+                    result['error'] = f"Unexpected error: {str(e)}"
+                    break  # Stop trying
         
         # If we tried all fallbacks and still failed
         if not result['success'] and not result['error']:

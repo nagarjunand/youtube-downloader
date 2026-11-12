@@ -234,3 +234,49 @@ The YouTube Downloader is **fully functional locally** and **partially functiona
 3. **Always respect**: Copyright laws and YouTube's Terms of Service
 
 The app automatically adjusts its behavior based on the deployment environment to provide the best possible experience within the constraints of each platform.
+
+
+## Troubleshooting "Preparing metadata (pyproject.toml)" Stuck Issue
+
+If Streamlit Cloud gets stuck at "Preparing metadata (pyproject.toml)", it's because:
+
+### **Root Cause:**
+1. Streamlit Cloud is using **Python 3.14** (default)
+2. **Pillow** doesn't have a pre-built wheel for Python 3.14 on Linux
+3. Pip tries to build Pillow from source using its `pyproject.toml`
+4. Building requires system dependencies (zlib, libjpeg, etc.)
+5. The build can get stuck or fail on cloud environment
+
+### **Immediate Solutions:**
+
+#### **Solution 1: Select Python 3.11 (BEST)**
+1. Delete your current Streamlit Cloud app
+2. Re-deploy with **Python 3.11** selected in Advanced Settings
+3. This avoids the Pillow build issue entirely
+
+#### **Solution 2: Wait it out**
+1. The build might eventually complete (5-10 minutes)
+2. Our `setup.sh` tries to install required system dependencies
+3. But this is unreliable on Streamlit Cloud
+
+#### **Solution 3: Use different package versions**
+Try modifying `requirements.txt`:
+```txt
+streamlit==1.36.0
+yt-dlp==2026.10.26
+pillow==9.5.0  # Older version that might have wheels
+```
+
+### **Why this happens:**
+- Python 3.14 is very new (November 2026)
+- Many packages don't have pre-built wheels for it yet
+- Pillow needs to compile C extensions for image processing
+- Compilation requires system headers that may not be available
+
+### **Verification:**
+Run locally to check if packages install:
+```bash
+python test_deployment.py
+```
+
+If local installation works but cloud fails, it's definitely a Python 3.14 compatibility issue.

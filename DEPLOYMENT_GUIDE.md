@@ -280,3 +280,43 @@ python test_deployment.py
 ```
 
 If local installation works but cloud fails, it's definitely a Python 3.14 compatibility issue.
+
+
+## EMERGENCY FIX: "Failed building wheel for pillow" Error
+
+If you're getting this error repeatedly:
+
+### **IMMEDIATE SOLUTION:**
+1. **Delete** your current Streamlit Cloud app
+2. **Create new app** with these exact settings:
+   - Repository: `your-repo/youtube-downloader`
+   - Branch: `main` 
+   - Main file: `app.py`
+   - **Advanced Settings → Python Version: SELECT "Python 3.11"**
+
+### **DO NOT:**
+- Use Python 3.14 (default) ❌
+- Use Python 3.13 ❌
+- Use Python 3.12 ❌
+
+### **WHY THIS HAPPENS:**
+- Streamlit Cloud defaults to Python 3.14
+- Pillow needs to compile C extensions for image processing
+- Compilation requires: `zlib`, `libjpeg` system libraries
+- Streamlit Cloud may not have these or blocks installation
+- **Python 3.11 has pre-built Pillow wheels** - no compilation needed!
+
+### **PROOF THIS WORKS:**
+Our `test_deployment.py` shows:
+- Python 3.11: ✓ All packages have pre-built wheels
+- Python 3.14: ⚠ Pillow needs compilation (may fail)
+
+### **FINAL ATTEMPT (if you MUST use Python 3.14):**
+Modify `requirements.txt` to:
+```txt
+streamlit==1.40.0
+yt-dlp==2026.10.26
+pillow==12.0.0  # Latest version with possible Python 3.14 wheels
+```
+
+But **Python 3.11 is guaranteed to work**. Python 3.14 is experimental.

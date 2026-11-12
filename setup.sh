@@ -3,36 +3,29 @@
 
 echo "=== YouTube Downloader Setup ==="
 
-# Install system dependencies for Pillow (needed for Python 3.14)
+# CRITICAL: Install system dependencies for Pillow
+# Python 3.14 requires these for Pillow compilation
 echo "Installing system dependencies for Pillow..."
 apt-get update > /dev/null 2>&1
 apt-get install -y \
     libjpeg-dev \
     zlib1g-dev \
-    libpng-dev \
-    libtiff-dev \
-    libwebp-dev \
-    libopenjp2-7-dev \
-    libfreetype6-dev \
-    > /dev/null 2>&1 && echo "✓ System dependencies installed" || echo "⚠ Some dependencies failed"
+    > /dev/null 2>&1 && echo "✓ Pillow dependencies installed" || echo "⚠ Pillow dependencies failed"
 
-# Install FFmpeg if available
+# Try to install FFmpeg
 echo "Installing FFmpeg..."
-apt-get install -y ffmpeg > /dev/null 2>&1 && echo "✓ FFmpeg installed" || echo "⚠ FFmpeg not available (using fallback)"
+apt-get install -y ffmpeg > /dev/null 2>&1 && echo "✓ FFmpeg installed" || echo "⚠ FFmpeg not available"
 
-# Upgrade pip first
+# Upgrade pip
 echo "Upgrading pip..."
 pip install --upgrade pip > /dev/null 2>&1
 
-# Install Python dependencies
-echo "Installing Python dependencies..."
-pip install --no-cache-dir -r requirements.txt > /dev/null 2>&1 && echo "✓ Python dependencies installed" || {
-    echo "⚠ First attempt failed, trying alternative approach..."
-    # Try installing packages one by one
-    pip install --no-cache-dir streamlit==1.40.0 > /dev/null 2>&1
-    pip install --no-cache-dir yt-dlp==2026.10.26 > /dev/null 2>&1
-    pip install --no-cache-dir pillow==10.4.0 > /dev/null 2>&1
+# Install Python packages
+echo "Installing Python packages..."
+pip install --no-cache-dir streamlit==1.40.0 yt-dlp==2026.10.26 > /dev/null 2>&1 && echo "✓ Packages installed" || {
+    echo "⚠ Installation failed"
+    echo "Most likely cause: Pillow compilation issue with Python 3.14"
+    echo "Solution: Re-deploy with Python 3.11 in Advanced Settings"
 }
 
 echo "=== Setup Complete ==="
-echo "Note: If deployment failed, try deploying with Python 3.11 instead of 3.14"

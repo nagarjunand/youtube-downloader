@@ -102,7 +102,8 @@ class PlaylistHandler:
         download_dir: Optional[str] = None,
         max_videos: Optional[int] = None,
         skip_existing: bool = True,
-        progress_callback: Optional[callable] = None
+        progress_callback: Optional[callable] = None,
+        is_streamlit_cloud: bool = False  # Add parameter to detect cloud environment
     ) -> Dict:
         """
         Download an entire YouTube playlist
@@ -219,7 +220,8 @@ class PlaylistHandler:
                     url=video_url,
                     quality=quality,
                     output_format=output_format,
-                    download_dir=str(playlist_dir)
+                    download_dir=str(playlist_dir),
+                    is_streamlit_cloud=is_streamlit_cloud  # Pass cloud environment info
                 )
                 
                 if download_result['success']:

@@ -356,7 +356,8 @@ def download_video(url: str, options: dict):
             quality=options['quality'],
             output_format=options['format'],
             download_dir=options['download_dir'],
-            progress_hook=download_progress_hook
+            progress_hook=download_progress_hook,
+            is_streamlit_cloud=is_streamlit_cloud  # Pass cloud environment info
         )
         
         # Clear progress placeholder
@@ -451,7 +452,8 @@ def download_playlist(url: str, options: dict):
             output_format=options['format'],
             download_dir=options['download_dir'] if options['create_playlist_folder'] else None,
             skip_existing=options['skip_existing'],
-            progress_callback=playlist_progress_callback
+            progress_callback=playlist_progress_callback,
+            is_streamlit_cloud=is_streamlit_cloud  # Pass cloud environment info
         )
         
         # Clear progress placeholder

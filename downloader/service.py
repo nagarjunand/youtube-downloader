@@ -169,7 +169,8 @@ class YouTubeDownloader:
         quality: str = "best",
         output_format: str = "mp4",
         download_dir: Optional[str] = None,
-        progress_hook: Optional[callable] = None
+        progress_hook: Optional[callable] = None,
+        is_streamlit_cloud: bool = False  # Add parameter to detect cloud environment
     ) -> Dict:
         """
         Download a YouTube video
@@ -180,6 +181,7 @@ class YouTubeDownloader:
             output_format: Output format (mp4)
             download_dir: Optional custom download directory
             progress_hook: Callback function for progress updates
+            is_streamlit_cloud: Whether running on Streamlit Cloud
             
         Returns:
             Dictionary with download result
@@ -234,45 +236,87 @@ class YouTubeDownloader:
             'js_runtimes': {'none': {}},  # Disable JavaScript requirement
         }
         
-        # Define progressive fallback format selectors based on quality
-        quality_fallbacks = {
-            "best": [
-                "best[height<=1080]",  # Try best up to 1080p
-                "best",  # Fallback to absolute best
-                "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Separate streams
-                "bestvideo+bestaudio/best"  # Any separate streams
-            ],
-            "1080p": [
-                "best[height<=1080]",  # Combined up to 1080p
-                "best[height<=720]",  # Fallback to 720p limit
-                "best[height<=480]",  # Fallback to 480p limit
-                "best[height<=360]",  # Fallback to 360p limit
-                "best",  # Absolute fallback
-                "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Separate streams
-                "bestvideo+bestaudio/best"  # Any separate streams
-            ],
-            "720p": [
-                "best[height<=720]",  # Combined up to 720p
-                "best[height<=480]",  # Fallback to 480p limit
-                "best[height<=360]",  # Fallback to 360p limit
-                "best",  # Absolute fallback
-                "bestvideo[height<=720]+bestaudio/best[height<=720]",  # Separate streams
-                "bestvideo+bestaudio/best"  # Any separate streams
-            ],
-            "480p": [
-                "best[height<=480]",  # Combined up to 480p
-                "best[height<=360]",  # Fallback to 360p limit
-                "best",  # Absolute fallback
-                "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Separate streams
-                "bestvideo+bestaudio/best"  # Any separate streams
-            ],
-            "360p": [
-                "best[height<=360]",  # Combined up to 360p
-                "best",  # Absolute fallback
-                "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Separate streams
-                "bestvideo+bestaudio/best"  # Any separate streams
-            ]
-        }
+        # Check if FFmpeg is available
+        ffmpeg_available = self.check_ffmpeg_available()
+        
+        # On Streamlit Cloud, assume FFmpeg is not available for merging
+        # Even if detected, it may not work properly or have limited capabilities
+        if is_streamlit_cloud:
+            ffmpeg_available = False
+            print("⚠ Running on Streamlit Cloud - using combined formats only (no FFmpeg merging)")
+        
+        # Define progressive fallback format selectors based on quality and FFmpeg availability
+        if ffmpeg_available:
+            # FFmpeg available - can merge separate streams for higher quality
+            quality_fallbacks = {
+                "best": [
+                    "best[height<=1080]",  # Try best combined up to 1080p
+                    "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Separate streams (requires FFmpeg)
+                    "best[height<=720]",  # Fallback to 720p combined
+                    "best[height<=480]",  # Fallback to 480p combined
+                    "best[height<=360]",  # Fallback to 360p combined
+                    "best",  # Absolute fallback
+                ],
+                "1080p": [
+                    "best[height<=1080]",  # Combined up to 1080p
+                    "bestvideo[height<=1080]+bestaudio/best[height<=1080]",  # Separate streams (requires FFmpeg)
+                    "best[height<=720]",  # Fallback to 720p combined
+                    "best[height<=480]",  # Fallback to 480p combined
+                    "best[height<=360]",  # Fallback to 360p combined
+                    "best",  # Absolute fallback
+                ],
+                "720p": [
+                    "best[height<=720]",  # Combined up to 720p
+                    "bestvideo[height<=720]+bestaudio/best[height<=720]",  # Separate streams (requires FFmpeg)
+                    "best[height<=480]",  # Fallback to 480p combined
+                    "best[height<=360]",  # Fallback to 360p combined
+                    "best",  # Absolute fallback
+                ],
+                "480p": [
+                    "best[height<=480]",  # Combined up to 480p
+                    "bestvideo[height<=480]+bestaudio/best[height<=480]",  # Separate streams (requires FFmpeg)
+                    "best[height<=360]",  # Fallback to 360p combined
+                    "best",  # Absolute fallback
+                ],
+                "360p": [
+                    "best[height<=360]",  # Combined up to 360p
+                    "bestvideo[height<=360]+bestaudio/best[height<=360]",  # Separate streams (requires FFmpeg)
+                    "best",  # Absolute fallback
+                ]
+            }
+        else:
+            # FFmpeg NOT available - only use combined formats (no merging)
+            quality_fallbacks = {
+                "best": [
+                    "best[height<=1080]",  # Try best combined up to 1080p
+                    "best[height<=720]",  # Fallback to 720p combined
+                    "best[height<=480]",  # Fallback to 480p combined
+                    "best[height<=360]",  # Fallback to 360p combined
+                    "best",  # Absolute fallback
+                ],
+                "1080p": [
+                    "best[height<=1080]",  # Combined up to 1080p
+                    "best[height<=720]",  # Fallback to 720p combined
+                    "best[height<=480]",  # Fallback to 480p combined
+                    "best[height<=360]",  # Fallback to 360p combined
+                    "best",  # Absolute fallback
+                ],
+                "720p": [
+                    "best[height<=720]",  # Combined up to 720p
+                    "best[height<=480]",  # Fallback to 480p combined
+                    "best[height<=360]",  # Fallback to 360p combined
+                    "best",  # Absolute fallback
+                ],
+                "480p": [
+                    "best[height<=480]",  # Combined up to 480p
+                    "best[height<=360]",  # Fallback to 360p combined
+                    "best",  # Absolute fallback
+                ],
+                "360p": [
+                    "best[height<=360]",  # Combined up to 360p
+                    "best",  # Absolute fallback
+                ]
+            }
         
         # Get the fallback chain for the requested quality
         fallback_chain = quality_fallbacks.get(quality, quality_fallbacks["best"])

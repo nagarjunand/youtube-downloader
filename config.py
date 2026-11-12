@@ -15,7 +15,12 @@ class Config:
     APP_VERSION = "1.0.0"
     
     # Default download directory
-    DEFAULT_DOWNLOAD_DIR = str(Path.home() / "Downloads" / "YouTube")
+    # Use /tmp on cloud for limited disk space
+    import os
+    if os.environ.get('STREAMLIT_CLOUD'):
+        DEFAULT_DOWNLOAD_DIR = "/tmp/youtube_downloads"
+    else:
+        DEFAULT_DOWNLOAD_DIR = str(Path.home() / "Downloads" / "YouTube")
     
     # Maximum video resolution (pixels)
     MAX_RESOLUTION = 1080

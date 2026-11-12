@@ -18,6 +18,8 @@ sys.path.insert(0, str(project_root))
 from downloader import YouTubeDownloader, PlaylistHandler
 from downloader.utils import validate_url, format_size, get_download_history, is_playlist_url
 import config
+import sys
+import os
 
 
 def initialize_session_state():
@@ -128,7 +130,11 @@ def display_header():
         if ffmpeg_available:
             st.success("✓ FFmpeg available")
         else:
-            st.error("✗ FFmpeg not found")
+            if is_streamlit_cloud:
+                st.warning("⚠ FFmpeg may not be fully available on cloud")
+                st.caption("Some video processing features may be limited")
+            else:
+                st.error("✗ FFmpeg not found")
     
     with col2:
         download_dir = config.Config.get_download_dir()
@@ -626,6 +632,14 @@ def sidebar_section():
 
 def main():
     """Main application function"""
+    # Check for deployment environment
+    is_streamlit_cloud = os.environ.get('STREAMLIT_CLOUD') is not None
+    
+    if is_streamlit_cloud:
+        st.info("🌐 **Running on Streamlit Cloud** - Some features may be limited")
+        # Streamlit Cloud has limited disk space and FFmpeg may not be available
+        # We'll adjust behavior accordingly
+    
     # Initialize
     initialize_session_state()
     setup_page()

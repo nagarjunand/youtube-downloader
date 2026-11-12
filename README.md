@@ -289,6 +289,41 @@ Consult local laws and YouTube's Terms for guidance.
 3. Make your changes
 4. Submit a pull request
 
+## Deployment
+
+### Deploy to Streamlit Cloud
+
+1. **Push to GitHub**:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/YOUR_USERNAME/youtube-downloader-app.git
+   git push -u origin main
+   ```
+
+2. **Deploy on Streamlit Cloud**:
+   - Go to [share.streamlit.io](https://share.streamlit.io)
+   - Sign in with GitHub
+   - Click "New app"
+   - Select your repository
+   - Set main file to `app.py`
+   - Click "Deploy"
+
+3. **Access Your App**:
+   - Your app will be available at: `https://youtube-downloader-app.streamlit.app`
+   - Cloud limitations: 1GB storage, limited FFmpeg capabilities
+
+### Local Development
+```bash
+# Clone and setup
+git clone https://github.com/YOUR_USERNAME/youtube-downloader-app.git
+cd youtube-downloader-app
+pip install -r requirements.txt
+streamlit run app.py
+```
+
 ## License
 
 This project is for educational purposes. Users are responsible for ensuring their use complies with applicable laws and YouTube's Terms of Service.
@@ -302,3 +337,5 @@ This project is for educational purposes. Users are responsible for ensuring the
 ---
 
 **Disclaimer**: This tool is provided for educational purposes. The developers are not responsible for how users choose to use this tool. Always respect copyright laws and content creators' rights.
+
+**Cloud Deployment Note**: The free tier of Streamlit Cloud has limited storage and FFmpeg capabilities. For full functionality, run locally or upgrade to a paid plan.

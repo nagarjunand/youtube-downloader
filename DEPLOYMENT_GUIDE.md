@@ -37,8 +37,9 @@ git push -u origin main
    - **Repository**: Select your `youtube-downloader-app` repository
    - **Branch**: `main`
    - **Main file path**: `app.py`
-   - **Python version**: 3.10 or higher (Streamlit Cloud supports up to 3.11)
-5. Click "Deploy"
+5. **CRITICAL: Click "Advanced settings"**
+   - **Python version**: Select **Python 3.11** (DO NOT use Python 3.14)
+6. Click "Deploy"
 
 ### Step 3: Configure App (Important!)
 
@@ -54,18 +55,42 @@ After deployment, you need to configure:
    - Files may be deleted after app restarts
    - **FFmpeg may not be fully available** on Streamlit Cloud
 
-## Cloud-Specific Considerations
+## Critical Deployment Instructions
 
-### 1. Storage Limitations
-- The app uses `/tmp` directory for downloads
+### OPTION A: Deploy with Python 3.11 (Recommended & Tested)
+When deploying to Streamlit Cloud:
+1. **Click "Advanced settings"** before deploying
+2. **Select Python 3.11** from the dropdown
+3. **DO NOT use Python 3.14** (default) - it will fail due to Pillow/zlib issues
+
+### OPTION B: Deploy with Python 3.14 (If you must)
+If you want to use Python 3.14, you need to:
+1. Ensure `setup.sh` has execute permissions
+2. The script will install zlib and other dependencies
+3. This may still fail if Streamlit Cloud doesn't allow apt-get
+
+### Why this happens:
+- Streamlit Cloud defaults to Python 3.14
+- Pillow 11.0.0 needs to compile from source on Python 3.14
+- Compilation requires zlib development headers
+- Our `setup.sh` tries to install these headers
+
+### 2. Storage Limitations
+- The app uses `/tmp` directory for downloads on cloud
 - Files are temporary and may not persist
 - Consider this a demo/light-use deployment
 - For serious downloading, use the local version
 
-### 2. FFmpeg Availability
+### 3. FFmpeg Availability
 - Streamlit Cloud has limited FFmpeg support
 - Some video processing features may not work
 - The app includes fallbacks for when FFmpeg is unavailable
+
+### 4. System Dependencies
+The `setup.sh` script will attempt to install:
+- Pillow dependencies (zlib, libjpeg, etc.)
+- FFmpeg (if available)
+- Other required system libraries
 
 ### 3. Dependency Management
 - Our `requirements.txt` is optimized for Streamlit Cloud:

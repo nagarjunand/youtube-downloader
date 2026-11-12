@@ -128,13 +128,18 @@ def display_header(is_streamlit_cloud=False):
     with col1:
         ffmpeg_available = st.session_state.downloader.check_ffmpeg_available()
         if ffmpeg_available:
-            st.success("✓ FFmpeg available")
+            if is_streamlit_cloud:
+                st.warning("⚠ FFmpeg detected but may have limited capabilities on cloud")
+                st.caption("Using combined formats for reliability")
+            else:
+                st.success("✓ FFmpeg available")
         else:
             if is_streamlit_cloud:
                 st.warning("⚠ FFmpeg may not be fully available on cloud")
-                st.caption("Some video processing features may be limited")
+                st.caption("Using combined formats for reliability")
             else:
-                st.error("✗ FFmpeg not found")
+                st.warning("⚠ FFmpeg not found")
+                st.caption("Will use combined formats only")
     
     with col2:
         download_dir = config.Config.get_download_dir()
@@ -556,7 +561,7 @@ def download_history_section():
         st.rerun()
 
 
-def sidebar_section():
+def sidebar_section(is_streamlit_cloud: bool = False):
     """Display sidebar section"""
     with st.sidebar:
         st.header("ℹ️ About")
@@ -615,10 +620,20 @@ def sidebar_section():
                 st.error("Could not open download folder")
         
         if st.button("🛠️ Check FFmpeg"):
-            if st.session_state.downloader.check_ffmpeg_available():
-                st.success("FFmpeg is available")
+            ffmpeg_available = st.session_state.downloader.check_ffmpeg_available()
+            if ffmpeg_available:
+                if is_streamlit_cloud:
+                    st.warning("FFmpeg detected but may have limited capabilities on cloud")
+                    st.caption("The app will use combined formats for reliability")
+                else:
+                    st.success("FFmpeg is available")
             else:
-                st.error("FFmpeg not found. Please install FFmpeg.")
+                if is_streamlit_cloud:
+                    st.warning("FFmpeg may not be fully available on cloud")
+                    st.caption("The app will use combined formats automatically")
+                else:
+                    st.warning("FFmpeg not found")
+                    st.caption("The app will work using combined formats only")
         
         st.divider()
         
@@ -650,7 +665,7 @@ def main():
     display_header(is_streamlit_cloud)
     
     # Sidebar
-    sidebar_section()
+    sidebar_section(is_streamlit_cloud)
     
     # Main content
     col1, col2 = st.columns([3, 1])

@@ -117,7 +117,7 @@ def setup_page():
     """, unsafe_allow_html=True)
 
 
-def display_header():
+def display_header(is_streamlit_cloud=False):
     """Display application header"""
     st.markdown(f'<h1 class="main-header">{config.Config.APP_NAME}</h1>', unsafe_allow_html=True)
     st.markdown(f'<div class="sub-header">Download YouTube videos and playlists locally in MP4 format</div>', unsafe_allow_html=True)
@@ -645,7 +645,7 @@ def main():
     setup_page()
     
     # Display sections
-    display_header()
+    display_header(is_streamlit_cloud)
     
     # Sidebar
     sidebar_section()

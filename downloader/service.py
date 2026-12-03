@@ -89,11 +89,16 @@ class YouTubeDownloader:
             for fmt in info['formats']:
                 # Include formats that have video (vcodec != 'none')
                 if fmt.get('vcodec') != 'none':
+                    # Safely get height, ensuring it's not None
+                    height = fmt.get('height', 0)
+                    if height is None:
+                        height = 0
+                    
                     formats.append({
                         'format_id': fmt.get('format_id'),
                         'ext': fmt.get('ext'),
                         'resolution': fmt.get('resolution', 'unknown'),
-                        'height': fmt.get('height', 0),
+                        'height': height,
                         'width': fmt.get('width', 0),
                         'fps': fmt.get('fps'),
                         'vcodec': fmt.get('vcodec'),
@@ -124,40 +129,82 @@ class YouTubeDownloader:
         
         # Find best formats for each resolution
         for fmt in formats:
-            height = fmt.get('height', 0)
-            # Ensure height is an integer (handle None case)
+            # Safely get height with comprehensive None handling
+            height = fmt.get('height')
             if height is None:
                 height = 0
+            
             vcodec = fmt.get('vcodec', 'none')
             acodec = fmt.get('acodec', 'none')
             format_id = fmt.get('format_id', '')
             
+            # Helper function to safely get and compare heights
+            def safe_height_comparison(best_format_key, max_height):
+                """Safely check if this format is better than current best"""
+                try:
+                    # First check if height is within limit
+                    if height > max_height:
+                        return False
+                    
+                    # Get current best height safely
+                    current_best = best_formats[best_format_key]
+                    if current_best is None:
+                        return True  # No current best, so this one is better
+                    
+                    current_height = current_best.get('height')
+                    if current_height is None:
+                        current_height = 0
+                    
+                    # Compare heights
+                    return height > current_height
+                except (TypeError, KeyError):
+                    # If any comparison fails, default to False
+                    return False
+            
             # Check for combined formats (video + audio)
             if vcodec != 'none' and acodec != 'none':
-                if height <= 1080 and (best_formats['1080p'] is None or height > best_formats['1080p'].get('height', 0)):
-                    if height <= 1080:
+                # 1080p
+                try:
+                    if height <= 1080 and (best_formats['1080p'] is None or safe_height_comparison('1080p', 1080)):
                         best_formats['1080p'] = fmt
+                except TypeError:
+                    pass  # Skip if comparison fails
                 
-                if height <= 720 and (best_formats['720p'] is None or height > best_formats['720p'].get('height', 0)):
-                    if height <= 720:
+                # 720p
+                try:
+                    if height <= 720 and (best_formats['720p'] is None or safe_height_comparison('720p', 720)):
                         best_formats['720p'] = fmt
+                except TypeError:
+                    pass
                 
-                if height <= 480 and (best_formats['480p'] is None or height > best_formats['480p'].get('height', 0)):
-                    if height <= 480:
+                # 480p
+                try:
+                    if height <= 480 and (best_formats['480p'] is None or safe_height_comparison('480p', 480)):
                         best_formats['480p'] = fmt
+                except TypeError:
+                    pass
                 
-                if height <= 360 and (best_formats['360p'] is None or height > best_formats['360p'].get('height', 0)):
-                    if height <= 360:
+                # 360p
+                try:
+                    if height <= 360 and (best_formats['360p'] is None or safe_height_comparison('360p', 360)):
                         best_formats['360p'] = fmt
+                except TypeError:
+                    pass
                 
                 # Best combined format overall
-                if best_formats['best_combined'] is None or height > best_formats['best_combined'].get('height', 0):
-                    best_formats['best_combined'] = fmt
+                try:
+                    if best_formats['best_combined'] is None or safe_height_comparison('best_combined', float('inf')):
+                        best_formats['best_combined'] = fmt
+                except TypeError:
+                    pass
             
             # Best video-only format
             if vcodec != 'none' and acodec == 'none':
-                if best_formats['best_video_only'] is None or height > best_formats['best_video_only'].get('height', 0):
-                    best_formats['best_video_only'] = fmt
+                try:
+                    if best_formats['best_video_only'] is None or safe_height_comparison('best_video_only', float('inf')):
+                        best_formats['best_video_only'] = fmt
+                except TypeError:
+                    pass
             
             # Best audio-only format
             if vcodec == 'none' and acodec != 'none':
@@ -194,13 +241,10 @@ class YouTubeDownloader:
             
         ensure_directory(output_path)
         
-        # Get quality format string
-        format_string = self.quality_options.get(quality, self.quality_options["best"])
-        
         # Configure yt-dlp options with flexible format selection
         ydl_opts = {
-            # More flexible format selection that falls back gracefully
-            'format': f'{format_string}/bestvideo[height<=1080]+bestaudio/best[height<=1080]',
+            # Format will be set in the fallback loop
+            'format': 'best',  # Default fallback
             'outtmpl': str(output_path / '%(title)s.%(ext)s'),
             'quiet': False,
             'no_warnings': False,
@@ -314,18 +358,22 @@ class YouTubeDownloader:
                         
                         # Determine actual quality from downloaded file
                         actual_quality = quality
-                        if 'height' in info and info['height'] is not None:
-                            height = info['height']
-                            if height <= 360:
-                                actual_quality = "360p"
-                            elif height <= 480:
-                                actual_quality = "480p"
-                            elif height <= 720:
-                                actual_quality = "720p"
-                            elif height <= 1080:
-                                actual_quality = "1080p"
-                            else:
-                                actual_quality = f"{height}p"
+                        try:
+                            if 'height' in info and info['height'] is not None:
+                                height = info['height']
+                                if height <= 360:
+                                    actual_quality = "360p"
+                                elif height <= 480:
+                                    actual_quality = "480p"
+                                elif height <= 720:
+                                    actual_quality = "720p"
+                                elif height <= 1080:
+                                    actual_quality = "1080p"
+                                else:
+                                    actual_quality = f"{height}p"
+                        except (TypeError, KeyError):
+                            # If height comparison fails, keep the requested quality
+                            pass
                         
                         # Update result
                         result.update({

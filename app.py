@@ -664,7 +664,7 @@ def main():
                         max_videos = st.number_input(
                             "Maximum videos to download:",
                             min_value=1,
-                            max_value=100,
+                            max_value=200,
                             value=st.session_state.playlist_info['playlist_count'] if st.session_state.playlist_info else 10,
                             help="Limit the number of videos to download"
                         )

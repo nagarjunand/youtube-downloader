@@ -125,6 +125,9 @@ class YouTubeDownloader:
         # Find best formats for each resolution
         for fmt in formats:
             height = fmt.get('height', 0)
+            # Ensure height is an integer (handle None case)
+            if height is None:
+                height = 0
             vcodec = fmt.get('vcodec', 'none')
             acodec = fmt.get('acodec', 'none')
             format_id = fmt.get('format_id', '')
@@ -311,7 +314,7 @@ class YouTubeDownloader:
                         
                         # Determine actual quality from downloaded file
                         actual_quality = quality
-                        if 'height' in info:
+                        if 'height' in info and info['height'] is not None:
                             height = info['height']
                             if height <= 360:
                                 actual_quality = "360p"

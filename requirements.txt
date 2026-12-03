@@ -1,5 +1,5 @@
 streamlit==1.36.0
-yt-dlp==2024.11.11
+yt-dlp==2026.10.26
 pydub==0.25.1
 moviepy==1.0.3
 python-dotenv==1.0.0
